@@ -1,7 +1,8 @@
 const asyncHandler = require("express-async-handler");
-const supabase = require("../config/supabaseClient");
-const axios = require("axios");
-
+const cron = require("node-cron");
+const jwt = require("jsonwebtoken");
+const supabase = require("../config/leadSupabaseClient"); // must use the SERVICE ROLE key
+const transporter = require("../config/mailer");
 
 // LEAD FOLLOW UP FUNNEL
 
@@ -54,22 +55,6 @@ Remove opportunity
 
  */
 
-
-const cron = require("node-cron");
-const supabase = require("../config/supabaseClient"); // must use the SERVICE ROLE key
-
-
-
-
-const cron = require("node-cron");
-const jwt = require("jsonwebtoken");
-const supabase = require("../config/leadSupabaseClient");
-const transporter = require("../config/mailer");
-
-const BASE_URL =
-    process.env.NODE_ENV === "DEVELOPMENT"
-        ? "http://localhost:5173"
-        : "https://mathmagick.com";
 const API_URL = process.env.API_BASE_URL; // where /api/leads/unsubscribe lives
 
 // ---- Templates: template_key -> { subject, body(firstName) } -------------
@@ -92,6 +77,14 @@ const templates = {
     da_email_7: { subject: "Last note from us", body: (n) => `<p>Hi ${n}, ...</p>` },
 };
 
+function escapeHtml(value = "") {
+    return String(value)
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;");
+}
+
 function layout(inner, unsubscribeUrl) {
     return `<!DOCTYPE html><html><body style="margin:0;padding:24px 0;background:#f7f9fb;font-family:Arial,sans-serif;color:#191c1e;">
   <table role="presentation" width="100%"><tr><td align="center">
@@ -106,14 +99,17 @@ function layout(inner, unsubscribeUrl) {
   </td></tr></table></body></html>`;
 }
 
-async function sendEmail(msg) {
+async function sendLeadStepEmail(msg) {
+    const safeName = msg.first_name || (msg.email ? msg.email.split("@")[0] : "there");
+    const htmlName = escapeHtml(safeName);
+
     // Internal notification goes to you, not the lead.
     if (msg.template_key === "new_lead_notification") {
         return transporter.sendMail({
             from: `"Mathmagick" <${process.env.NOREPLY_GMAIL}>`,
             to: process.env.OWNER_EMAIL,
-            subject: `New lead: ${msg.first_name} (${msg.email})`,
-            text: `${msg.first_name} <${msg.email}> just entered the funnel.`,
+            subject: `New lead: ${safeName} (${msg.email})`,
+            text: `${safeName} <${msg.email}> just entered the funnel.`,
         });
     }
 
@@ -129,8 +125,8 @@ async function sendEmail(msg) {
         from: `"Mathmagick" <${process.env.NOREPLY_GMAIL}>`,
         replyTo: process.env.REPLY_TO_EMAIL || process.env.OWNER_EMAIL,
         to: msg.email,
-        subject: tpl.subject.replace("{{first_name}}", msg.first_name),
-        html: layout(tpl.body(msg.first_name), unsubscribeUrl),
+        subject: tpl.subject.replace("{{first_name}}", safeName),
+        html: layout(tpl.body(htmlName), unsubscribeUrl),
         headers: {
             "List-Unsubscribe": `<${unsubscribeUrl}>`,
         },
@@ -152,9 +148,9 @@ async function runLeadWorker() {
     const { data: due, error } = await supabase.rpc("claim_due_messages", { batch_size: 20 });
     if (error) return console.error("claim_due_messages failed:", error.message);
 
-    for (const msg of due) {
+    for (const msg of due || []) {
         try {
-            await sendEmail(msg);
+            await sendLeadStepEmail(msg);
             await supabase.rpc("complete_scheduled_message", {
                 p_message_id: msg.message_id,
                 p_success: true,
@@ -173,47 +169,11 @@ async function runLeadWorker() {
 let running = false;
 function startLeadWorker() {
     cron.schedule("* * * * *", async () => {
-        if (running) return;
+        if (running) return; // don't overlap if a run takes over a minute
         running = true;
         try { await runLeadWorker(); } finally { running = false; }
     });
 }
-
-module.exports = { startLeadWorker, runLeadWorker };
-
-async function sendEmail({ email, first_name, template_key }) {
-    // call your email provider here (axios, SDK, etc.)
-}
-
-async function runLeadWorker() {
-    const { data: due, error } = await supabase.rpc("claim_due_messages", { batch_size: 20 });
-    if (error) return console.error("claim failed:", error.message);
-
-    for (const msg of due) {
-        try {
-            await sendEmail(msg);
-            await supabase.rpc("complete_scheduled_message", {
-                p_message_id: msg.message_id,
-                p_success: true,
-            });
-        } catch (err) {
-            await supabase.rpc("complete_scheduled_message", {
-                p_message_id: msg.message_id,
-                p_success: false,
-                p_error: err.message,
-            });
-        }
-    }
-}
-
-let running = false;
-cron.schedule("* * * * *", async () => {
-    if (running) return; // don't overlap if a run takes over a minute
-    running = true;
-    try { await runLeadWorker(); } finally { running = false; }
-});
-
-
 
 const unsubscribe = asyncHandler(async (req, res) => {
     try {
@@ -227,3 +187,5 @@ const unsubscribe = asyncHandler(async (req, res) => {
         res.status(400).send("Invalid or expired link.");
     }
 });
+
+module.exports = { startLeadWorker, runLeadWorker, sendLeadStepEmail, unsubscribe };

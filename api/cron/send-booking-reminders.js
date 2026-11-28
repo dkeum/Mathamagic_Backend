@@ -14,6 +14,7 @@ const supabase = require("../../config/leadSupabaseClient"); // service role cli
  * - Rows are marked skipped (not sent) if the booking was cancelled, was rescheduled since the row
  *   was made, or the call isn't tomorrow anymore (e.g. it was booked same-day).
  * - Emails are sent through your existing POST /bookings/email route, same as the confirmation.
+ * - processDueReminders({ dryRun: true }) reports what would happen without sending or changing anything.
  */
 
 // ---- Adjust these if needed ----
@@ -119,7 +120,7 @@ function getSkipReason(msg, booking, window) {
     return null;
 }
 
-async function processDueReminders() {
+async function processDueReminders({ dryRun = false } = {}) {
     const window = getTomorrowWindow();
 
     const { data: due, error } = await supabase
@@ -136,8 +137,10 @@ async function processDueReminders() {
     if (error) throw error;
 
     const result = {
+        dryRun,
         window: `${window.start.toISOString()} to ${window.end.toISOString()}`,
         due: 0, sent: 0, skipped: 0, failed: 0,
+        preview: [], // filled only in dry-run mode: what WOULD happen to each row
     };
 
     for (const msg of due) {
@@ -149,8 +152,21 @@ async function processDueReminders() {
 
         result.due++;
 
+        // Dry run: report what would happen and stop BEFORE the claim step, so nothing is modified
+        if (dryRun) {
+            const reason = getSkipReason(msg, booking, window);
+            result.preview.push({
+                messageId: msg.id,
+                bookingId: booking?.id || null,
+                to: booking?.booker_email || null,
+                callStart: booking?.start_time || null,
+                action: reason ? `skip: ${reason}` : "send",
+            });
+            continue;
+        }
+
         // Claim the row: only one run can bump attempts from N to N+1, so overlapping runs can't double-send
-        const { data: claimed } = await supabase
+        const { data: claimed, error: claimError } = await supabase
             .from("booking_messages")
             .update({ attempts: msg.attempts + 1 })
             .eq("id", msg.id)
@@ -158,6 +174,10 @@ async function processDueReminders() {
             .eq("attempts", msg.attempts)
             .select("id")
             .maybeSingle();
+        if (claimError) {
+            console.error(`Could not claim booking_messages ${msg.id}:`, claimError.message);
+            continue;
+        }
         if (!claimed) continue;
 
         const skipReason = getSkipReason(msg, booking, window);
@@ -215,4 +235,4 @@ async function sendBookingReminders(req, res) {
     }
 }
 
-module.exports = { sendBookingReminders };
+module.exports = { sendBookingReminders, processDueReminders };

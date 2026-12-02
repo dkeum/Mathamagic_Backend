@@ -182,8 +182,15 @@ async function addOneLead(email, firstName) {
     if (!EMAIL_RE.test(email)) return { email, status: "invalid", message: "Not a valid email" };
 
     const { data: existing, error: findErr } = await supabase
-        .from("leads").select("id").eq("email", email).maybeSingle();
+        .from("leads").select("id, unsubscribed_at, is_unqualified").eq("email", email).maybeSingle();
     if (findErr) throw findErr;
+
+    if (existing?.unsubscribed_at) {
+        return { email, status: "existing", lead_id: existing.id, message: "This person unsubscribed. Not added." };
+    }
+    if (existing?.is_unqualified) {
+        return { email, status: "existing", lead_id: existing.id, message: "Marked unqualified. Move it back to active first." };
+    }
 
     let leadId = existing?.id;
     let status = "existing";
@@ -207,11 +214,24 @@ async function addOneLead(email, firstName) {
 
     const { data: scheduled, error: rpcErr } = await supabase.rpc("start_lead_sequence", { p_lead_id: leadId });
     let message;
-    if (rpcErr) message = `Lead saved, but the sequence did not start: ${rpcErr.message}`;
-    else if (scheduled > 0) message = `Emails started (${scheduled} steps scheduled)`;
-    else message = status === "created"
-        ? "Lead saved, but no steps were scheduled (check sequence_steps)"
-        : "Already has a sequence (running, stopped or finished)";
+    if (rpcErr) {
+        message = `Lead saved, but the sequence did not start: ${rpcErr.message}`;
+    } else if (scheduled > 0) {
+        message = `Emails started (${scheduled} steps scheduled)`;
+        await logEvent(leadId, "emails_started_manually", { action: "started", steps: scheduled, via: "add_lead" });
+
+        const { data: dueRows, error: prepErr } = await supabase.rpc("prepare_immediate_lead_step", { p_lead_id: leadId });
+        if (prepErr) {
+            message += `, but the first email could not be prepared: ${prepErr.message}`;
+        } else if (dueRows?.length) {
+            const r = await sendScheduledMessageNow({ ...dueRows[0], attempts: 0 });
+            message += r.sent ? " and the first email was sent" : `, but the first send failed: ${r.error}`;
+        }
+    } else {
+        message = status === "created"
+            ? "Lead saved, but no steps were scheduled (check sequence_steps)"
+            : "Already has a sequence (running, stopped or finished)";
+    }
 
     return { email, status, lead_id: leadId, message };
 }

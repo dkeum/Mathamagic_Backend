@@ -40,7 +40,7 @@
     },
     {
       "path": "/cron/run-lead-worker",
-      "schedule": "* * * * *"
+      "schedule": "0 17 * * *"
     },
     {
       "path": "/cron/send-booking-reminders",

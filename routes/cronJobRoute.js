@@ -18,6 +18,6 @@ router.post("/admin/test/send-booking-reminders", m.runReminders);
 router.get("/cron/cleanup", cleanUpOldVideos);
 router.get("/cron/refresh-fx-rate", refreshFxRate);
 router.get("/cron/send-booking-reminders", sendBookingReminders);
-router.get("/cron/run-lead-worker", m.cronRunLeadWorker)
+
 
 module.exports = router;

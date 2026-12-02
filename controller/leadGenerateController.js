@@ -235,6 +235,8 @@ const confirmBookingEmail = asyncHandler(async (req, res) => {
 
 
 
+
+
 module.exports = {
   confirmContactEmail,
   confirmBookingEmail,

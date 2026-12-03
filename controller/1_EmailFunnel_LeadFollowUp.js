@@ -145,113 +145,197 @@ const API_URL = process.env.API_BASE_URL; // where /api/leads/unsubscribe lives
 
 // ---- Templates: template_key -> { subject, body(firstName) } -------------
 // body returns the inner HTML only; layout() wraps it.
+// const BOOKING_URL = `${process.env.SITE_URL || "https://mathmagick.com"}/calendar-booking`;
+// const OFFER_URL = "https://mathmagick.com/program-offer";
+
+// ---- Offer details (edit these in one place) ------------------------------
+const PROGRAM_NAME = "Foundation Building Program";
+const SIGNATURE = "assessing math foundation skills, rebuilding the foundation, and stretching students to think for themselves";
+const RESULT = "raise their math grade"; // short result phrase
+const BENEFIT = "feel confident in math"; // what the result leads to
+const PROGRAM_LENGTH = "12 weeks"; // CONFIRM
+const SPOTS_LINE = "I only have a few spots open for new students right now."; // CONFIRM
+const IDEAL_STUDENT = "grade 9 and 10 students"; // CONFIRM
+
+// Your 3 steps. Edit the wording to match how you actually teach.
+const STEP_1 = "Find the exact gaps from earlier grades that are holding your child back";
+const STEP_2 = "Rebuild the foundation one step at a time, so new lessons finally make sense";
+const STEP_3 = "Stretch them with challenging problems and technology so they think for themselves";
+
+const FRUSTRATION_1 = "endless homework battles";
+const FRUSTRATION_2 = "last-minute cramming before tests";
+
 const BOOKING_URL = `${process.env.SITE_URL || "https://mathmagick.com"}/calendar-booking`;
 const OFFER_URL = "https://mathmagick.com/program-offer";
 
+const bookCta = (label = "Click Here to Book Your Call") =>
+    `<p><a href="${BOOKING_URL}"><strong>${label}</strong></a></p>`;
+
 const templates = {
+    // Template: SMS 1 / Email 1 style welcome
     opt_in_consent: {
         subject: "Quick note from Mathmagick, {{first_name}}",
         body: (n) => `
-            <p>Hi ${n},</p>
-            <p>Thanks for reaching out to Mathmagick. When a child's math grade starts slipping or evenings turn into homework battles, it's frustrating for everyone—especially when your child is putting in effort without seeing it pay off.</p>
-            <p>My goal is to give you a clear, steady path forward so your child stops guessing and starts genuinely understanding the math in front of them.</p>
-            <p>You can get a fuller picture of how we help students build lasting confidence and stronger grades here: <a href="${OFFER_URL}">Mathmagick Program Overview</a>.</p>
-            <p>If you'd like to talk through where your child is getting stuck right now, you can grab a time on my calendar here: <a href="${BOOKING_URL}">Book a Call</a>.</p>
-            <p>Best Regards,<br>Daniel</p>
+            <p>Hey ${n}, it's Daniel from Mathmagick.</p>
+            <p>Thanks for reaching out about the ${PROGRAM_NAME}.</p>
+            <p>${SPOTS_LINE}</p>
+            <p>I help students ${RESULT}. We do it with ${SIGNATURE}. No guessing. No cramming.</p>
+            <p>Want the details first? <a href="${OFFER_URL}">Read the Program Overview</a>.</p>
+            <p>Ready to talk? Grab a time here:</p>
+            ${bookCta()}
+            <p>Talk soon,<br>Daniel</p>
         `,
     },
 
+    // Template: Email 1
     da_lead_email: {
-        subject: "Helping {{first_name}}'s child build real confidence in math",
+        subject: "[Invite] How your child can " + RESULT,
         body: (n) => `
-            <p>Hi ${n},</p>
-            <p>When a student starts falling behind in math, extra worksheets or last-minute homework help rarely fix the root problem. Usually, there are specific gaps from earlier units that make new lessons feel confusing, overwhelming, and exhausting.</p>
-            <p>In our <strong>Foundation Building Program</strong>, we start by assessing exactly where your child stands and pinpointing those missing building blocks. Once we rebuild the foundation step by step, we push them with challenging problems and interactive technology so they develop real critical thinking and confidence—not just short-term cramming.</p>
-            <p>Before we chat, you can read through how the program works here: <a href="${OFFER_URL}">Read the Program Guide</a>.</p>
-            <p>Ready to map out a practical plan for your child? Pick a time that works for you here: <a href="${BOOKING_URL}">Schedule Your Call</a>.</p>
-            <p>Best Regards,<br>Daniel</p>
+            <p>Hey hey ${n}! It's Daniel.</p>
+            <p>Thanks for starting your application to help your child ${RESULT}.</p>
+            <p>In my <strong>${PROGRAM_NAME}</strong>, we use ${SIGNATURE} to find the gaps, fix them, and help your child ${BENEFIT}.</p>
+            <p>${SPOTS_LINE} To get started, click the link below and book a call:</p>
+            ${bookCta()}
+            <p>Once you book, I'll send you an info sheet. It shows exactly how I help my students get results.</p>
+            <p>You'll see how your child can ${RESULT} before we even talk.</p>
+            ${bookCta()}
+            <p>I look forward to speaking with you,<br>Daniel</p>
         `,
     },
 
+    // Template: Email 2
     da_email_1: {
-        subject: "A quick question about math, {{first_name}}",
+        subject: "Imagine your child finally getting math",
         body: (n) => `
-            <p>Hi ${n},</p>
-            <p>Just following up on my last note—what feels like the biggest roadblock in math for your child right now? For many parents I speak with, it's watching their child stare at a page blankly, freeze up on tests, or feel defeated every time a new topic is introduced.</p>
-            <p>Often, that frustration comes from trying to learn new material on top of shaky earlier concepts. A short conversation can help us spot what's actually slowing them down and what to tackle first.</p>
-            <p>Here is my calendar if you'd like to find a quick slot: <a href="${BOOKING_URL}">Book a Time to Talk</a>.</p>
-            <p>Best Regards,<br>Daniel</p>
-        `,
-    },
-
-    da_email_2: {
-        subject: "How Hudson went from 60% to 79% in 12 weeks",
-        body: (n) => `
-            <p>Hi ${n},</p>
-            <p>One of the hardest things as a parent is watching your child work hard and still feel stuck—like they're running uphill just to stay afloat.</p>
-            <p>When we began working with <strong>Hudson</strong>, he was struggling at <strong>60%</strong>. Patching up tonight's assignment wasn't enough because earlier gaps kept tripping him up whenever new concepts arrived. Instead, we went back, rebuilt his core foundation, and trained him in stronger problem-solving habits. Within <strong>12 weeks</strong>, he rose to <strong>79%</strong> and began tackling his current math class with far less stress and far more confidence.</p>
-            <p>If you'd like to see how this approach could look for your child, you can read more <a href="${OFFER_URL}">here</a> or book a call directly: <a href="${BOOKING_URL}">Book Your Call</a>.</p>
-            <p>Best Regards,<br>Daniel</p>
-        `,
-    },
-
-    da_email_3: {
-        subject: "Why 'catching up' is different from building the foundation",
-        body: (n) => `
-            <p>Hi ${n},</p>
-            <p>Many tutoring options focus only on getting through this week's worksheet. The problem is that math is cumulative—when earlier fundamentals are shaky, students end up memorizing steps without understanding why they work, which makes the next unit even harder.</p>
-            <p>When a student only "catches up" on the surface, the same struggle comes back as soon as the pace picks up. By contrast, rebuilding the foundation first—and then stretching students with challenging problems and technology—gives them the independence to figure out unfamiliar questions on their own.</p>
-            <p>See how the program works: <a href="${OFFER_URL}">Mathmagick Program Offer</a><br>
-            Pick a call time that fits your schedule: <a href="${BOOKING_URL}">Schedule a Call</a></p>
-            <p>Best Regards,<br>Daniel</p>
-        `,
-    },
-
-    da_email_4: {
-        subject: "From 69% to 92%—what changed for Mohammad",
-        body: (n) => `
-            <p>Hi ${n},</p>
-            <p>I wanted to share another example of what happens when a student stops just trying to survive each assignment and actually strengthens their underlying foundation.</p>
-            <p><strong>Mohammad</strong> came in at <strong>69%</strong>, dealing with uneven grasp of key concepts and low confidence when faced with tougher problems. Once we identified his gaps, rebuilt his foundation, and pushed him to think more deeply through problem-solving, he finished with a <strong>92%</strong> final math grade and started handling independent work with real assurance.</p>
-            <p>Every student starts from a different place, so our first step is always looking closely at where your child is getting stuck right now and mapping out a clear path forward.</p>
-            <p>If you'd like to talk through your child's current situation, grab a spot on my calendar here: <a href="${BOOKING_URL}">Book a Call with Mathmagick</a>.</p>
-            <p>Best Regards,<br>Daniel</p>
-        `,
-    },
-
-    da_email_5: {
-        subject: "Two quick links before you decide, {{first_name}}",
-        body: (n) => `
-            <p>Hi ${n},</p>
-            <p>I know evenings and weeks fill up fast—especially when you're already juggling schoolwork, activities, and trying to keep your child from falling further behind.</p>
-            <p>To make things easy, I put the two most helpful links in one place in case you haven't had a chance to look yet:</p>
+            <p>Hi ${n}, it's Daniel again.</p>
+            <p>Wouldn't it be great if your child could ${RESULT} and ${BENEFIT}?</p>
+            <p>That's what the ${PROGRAM_NAME} is built to do.</p>
+            <p>If you missed my last email, you can book your call here:</p>
+            ${bookCta()}
+            <p>On our call, we'll build a plan to help your child:</p>
             <ul>
-                <li><a href="${OFFER_URL}">Program Details &amp; Approach</a> — how we pinpoint hidden gaps, rebuild foundations, and help students move from frustration to confidence.</li>
-                <li><a href="${BOOKING_URL}">Calendar Booking</a> — pick a time for a practical conversation about where your child is struggling and what goals you have.</li>
+                <li>${STEP_1}</li>
+                <li>${STEP_2}</li>
+                <li>${STEP_3}</li>
             </ul>
-            <p>Feel free to reply directly to this email if you have any questions on your mind first.</p>
-            <p>Best Regards,<br>Daniel</p>
+            <p>We'll make sure your child knows exactly how to start working toward a higher grade.</p>
+            <p>I'll also send you everything you need to see how the ${PROGRAM_NAME} works.</p>
+            <p>If the link doesn't work, just reply and I'll sort it out.</p>
+            <p>I look forward to speaking with you,<br>Daniel</p>
         `,
     },
 
-    da_email_6: {
-        subject: "Still planning ahead for {{first_name}}'s child?",
+    // Template: Email 3
+    da_email_2: {
+        subject: "Attn: Parents whose child wants a higher math grade",
         body: (n) => `
-            <p>Hi ${n},</p>
-            <p>Small gaps in math tend to get much louder right before major unit tests, finals, and higher-level courses. Even if things feel somewhat manageable today, unspoken confusion has a way of snowballing when the material speeds up.</p>
-            <p>Strengthening the foundation early—and building real problem-solving stamina—helps prevent that last-minute panic and gives your child a much steadier footing going forward.</p>
-            <p>Whenever you're ready to look at a plan for your child, you can book a call here: <a href="${BOOKING_URL}">Choose a Call Time</a>.</p>
-            <p>Best Regards,<br>Daniel</p>
+            <p>Parents who want their child to ${RESULT}...</p>
+            <p>Ready to see your child ${BENEFIT}?</p>
+            <p>Let me show you the ${PROGRAM_NAME} I use. It helps students build the knowledge to ${RESULT} in just ${PROGRAM_LENGTH}.</p>
+            <p>✔️ WITHOUT ${FRUSTRATION_1}<br>
+            ✔️ WITHOUT ${FRUSTRATION_2}<br>
+            ✔️ All in a matter of weeks...</p>
+            <p>Click the link below to book a call. We'll build a personal plan to help your child ${RESULT}.</p>
+            ${bookCta()}
+            <p>Daniel<br>Mathmagick</p>
         `,
     },
 
+    // Template: Email 4 (testimonial 1)
+    da_email_3: {
+        subject: "Will the " + PROGRAM_NAME + " help my child?",
+        body: (n) => `
+            <p>Hey ${n},</p>
+            <p>A lot of parents have been asking about the ${PROGRAM_NAME}.</p>
+            <p>Many wonder if it will really work, because their child has never had a tutor before.</p>
+            <p>Or they worry their child won't be motivated to study harder outside of school.</p>
+            <p>Here's what happened with <strong>Hudson</strong>:</p>
+            <p>He started at <strong>60%</strong>. Fixing tonight's homework wasn't enough, because gaps from earlier grades kept tripping him up. We rebuilt his foundation. In <strong>12 weeks</strong>, he hit <strong>79%</strong>, with far less stress.</p>
+            <p>Here's what I recommend, just like I tell my other parents.</p>
+            <p>Don't try to decide if this is right for your child. If you've stuck with me this long, it already is.</p>
+            <p>Just book a call and let's build your child a success roadmap. Then you decide.</p>
+            ${bookCta("Click here to book, and I'll be in touch with next steps")}
+            <p>Daniel</p>
+        `,
+    },
+
+    // Template: Email 5
+    da_email_4: {
+        subject: "Join our math foundation building for " + IDEAL_STUDENT,
+        body: (n) => `
+            <p>Want us to help your child ${RESULT}?</p>
+            <p>Our ${PROGRAM_NAME} is for ${IDEAL_STUDENT}:</p>
+            ${bookCta("Click Here To Book Your Enrollment Call")}
+            <p>Here's what we'll help your child with:</p>
+            <ul>
+                <li>${STEP_1}</li>
+                <li>${STEP_2}</li>
+                <li>${STEP_3}</li>
+            </ul>
+            <p>AND MUCH MORE...</p>
+            <p>Tap below to book a free call and learn how to get started:</p>
+            ${bookCta("Book a Free Call")}
+            <p>Once you're booked, I'll send the details on how it all works. You'll see how it helps your child ${RESULT} and quickly ${BENEFIT}.</p>
+            <p>Daniel<br>Mathmagick</p>
+        `,
+    },
+
+    // Template: Email 6 (testimonials)
+    da_email_5: {
+        subject: "Book a success call for your child (details inside)",
+        body: (n) => `
+            <p>${n}, I'm going to be honest.</p>
+            <p>If your child isn't ${BENEFIT} yet, they're likely missing a strong math foundation.</p>
+            <p>That's all they need! I want to help you fix that.</p>
+            <p>Here's how:</p>
+            <ul>
+                <li>${STEP_1}</li>
+                <li>${STEP_2}</li>
+                <li>${STEP_3}</li>
+            </ul>
+            <p>I've been doing this for years. Here are a couple of examples:</p>
+            <p><strong>Hudson:</strong> 60% to 79% in 12 weeks.<br>
+            <strong>Mohammad:</strong> 69% to a 92% final math grade.</p>
+            <p>Both started by booking a call and getting a full learning roadmap.</p>
+            <p>If your child really wants to ${RESULT}...</p>
+            ${bookCta("Tap here to book your call now")}
+            <p>On the call, you'll get a full breakdown of how we help students ${RESULT}, and how we can help your child do the same.</p>
+            <p>Speak to you soon,<br>Daniel</p>
+        `,
+    },
+
+    // Template: Email 7 (the two pillars)
+    da_email_6: {
+        subject: "2 ways your child can " + RESULT,
+        body: (n) => `
+            <p>Hey ${n},</p>
+            <p>You started your application for the ${PROGRAM_NAME} last week.</p>
+            <p>By now you've seen the steps that help your child ${RESULT}.</p>
+            <p>You might be thinking, "Why is this different?" Let me explain.</p>
+            <p>It's not that students lack a good strategy. Most are missing two key pillars you won't find in school.</p>
+            <p><strong>1 - The Right Foundation</strong></p>
+            <p>Math is built in layers. If an early layer is shaky, every new lesson gets harder. We find the missing pieces and rebuild them first. Then new topics finally click.</p>
+            <p><strong>2 - The Right Learning Mindset</strong></p>
+            <p>Many students think they're "just bad at math." That belief makes everything feel too hard.</p>
+            <p>Can I ask you something? Why do you brush your teeth every day? Because it's a habit, not because you love it.</p>
+            <p>We help students build good study habits the same way. When it gets easier, they focus more. When they focus more, they get good. Then they start to enjoy it.</p>
+            <p>So what happens to your child's grades without these two pillars?</p>
+            <p>If you're serious about helping your child ${RESULT} and ${BENEFIT}, let's get a plan in place.</p>
+            ${bookCta("Click here to get booked in")}
+            <p>Daniel<br>Mathmagick</p>
+        `,
+    },
+
+    // Close-out (not in the template, short and in the same voice)
     da_email_7: {
         subject: "Closing the loop for now, {{first_name}}",
         body: (n) => `
             <p>Hi ${n},</p>
-            <p>Since I haven't heard back, I'll pause my follow-up notes after this one so I don't add extra noise to your inbox.</p>
-            <p>I know how easy it is for math struggles to sit on the back burner until a tough test or report card brings them back to the front. If the timing wasn't right this week—or if your child's math situation shifts later on—you're always welcome to read through the <a href="${OFFER_URL}">program overview</a> or book a call whenever it makes sense for your family: <a href="${BOOKING_URL}">Book a Call</a>.</p>
-            <p>Wishing you and your family all the best,<br>Best Regards,<br>Daniel</p>
+            <p>I haven't heard back, so this is my last note for now.</p>
+            <p>I know math can sit on the back burner until a tough test or report card pops up.</p>
+            <p>If the timing wasn't right, that's okay. When you're ready, you can read the <a href="${OFFER_URL}">program overview</a> or book a call:</p>
+            ${bookCta("Book a Call")}
+            <p>Wishing you and your family all the best,<br>Daniel</p>
         `,
     },
 };

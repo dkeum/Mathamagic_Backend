@@ -154,6 +154,7 @@ app.use("/", require("./routes/BookingRoute"))
 app.use("/", require("./routes/userRoute"))
 app.use("/", require("./routes/messengerWebhookRoute"));
 app.use("/", require("./routes/leadsDashboardRoute"));
+app.use("/", require("./routes/TeacherDashboardViewRoute"));
 
 // DEVELOPMENT ROUTE 
 app.use("/", require("./routes/dev/testQuestions")) // keep at end

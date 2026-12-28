@@ -21,7 +21,7 @@ router.delete("/teacher/assign-homework", owned, c.unassignHomework);
 router.put("/teacher/attendance", owned, c.saveAttendance);
 router.patch("/teacher/preferences", owned, c.savePreferences);
 router.get("/teacher/student-history", owned, c.studentHistory);
-router.get("/curricula", teacher, c.listCurricula);
-router.patch("/curriculum", teacher, c.requireClassroom, c.saveCurriculum);
+router.get("/teacher/curricula", teacher, c.listCurricula);
+router.patch("/teacher/curriculum", teacher, c.requireClassroom, c.saveCurriculum);
 
 module.exports = router;

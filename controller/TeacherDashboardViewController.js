@@ -221,6 +221,7 @@ const studentHistory = asyncHandler(async (req, res) => {
 
 // @ GET /teacher/curricula
 const listCurricula = asyncHandler(async (req, res) => {
+    console.log("listCurricula called");
     res.json(await run(db.from("curriculum").select("id, name, units").order("grade")));
 });
 

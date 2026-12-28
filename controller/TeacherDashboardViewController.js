@@ -218,8 +218,25 @@ const studentHistory = asyncHandler(async (req, res) => {
     })));
 });
 
+
+// @ GET /teacher/curricula
+const listCurricula = asyncHandler(async (req, res) => {
+    res.json(await run(db.from("curriculum").select("id, name, units").order("grade")));
+});
+
+// @ PATCH /teacher/curriculum   { classroom_id, curriculum_id, schedule }
+const saveCurriculum = asyncHandler(async (req, res) => {
+    const { curriculum_id = null, schedule = {} } = req.body;
+    const valid = schedule && typeof schedule === "object" && !Array.isArray(schedule)
+        && Object.values(schedule).every((d) => /^\d{4}-\d{2}-\d{2}$/.test(d));
+    if (!valid) return res.status(400).json({ error: "Invalid schedule." });
+    await run(db.from("classroom").update({ curriculum_id, schedule }).eq("id", req.classroom.id));
+    res.json({ ok: true });
+});
+// add both to module.exports
+
 module.exports = {
     requireTeacher, requireClassroom, listClassrooms, createClassroom, searchStudents,
     AddStudentsToClass, viewClassroom, removeStudentFromClass,
-    assignHomework, unassignHomework, saveAttendance, savePreferences, studentHistory,
+    assignHomework, unassignHomework, saveAttendance, savePreferences, studentHistory, listCurricula, saveCurriculum,
 };

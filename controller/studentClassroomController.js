@@ -68,13 +68,13 @@ const buildClassroom = async (room, studentId) => {
         };
     });
 
-    return { id: room.id, name: room.name, assignments };
+    return { id: room.id, name: room.name, schedule: room.schedule, curriculum: room.curriculum, assignments };
 };
 
 // @ GET /student/my-classroom
 const getMyClassroom = asyncHandler(async (req, res) => {
     const rows = await run(db.from("classroom_student")
-        .select("classroom(id, name)").eq("student_id", req.studentId));
+        .select("classroom(id, name, schedule, curriculum(name, units))").eq("student_id", req.studentId));
 
     const classrooms = await Promise.all(rows.map((r) => buildClassroom(r.classroom, req.studentId)));
     res.json({ classrooms }); // empty array = not enrolled

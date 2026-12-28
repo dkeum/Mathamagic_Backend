@@ -194,7 +194,22 @@ const DrillsubmitMarks = asyncHandler(async (req, res) => {
 // BODY: { accessCode, numCorrect }
 const worksheetSubmitMarks = asyncHandler(async (req, res) => {
   const auth = await getStudentFromRequest(req);
-  if (auth.error) return res.status(auth.status).json({ error: auth.error });
+  let student = auth.student;
+
+  if (!student) {
+    const email = String(req.body.email || "").trim();
+    if (!email) return res.status(401).json({ error: "Enter your account email and retry." });
+
+    // case-insensitive match, with wildcard characters escaped
+    const { data, error: studentError } = await supabase
+      .from("Student")
+      .select("id")
+      .ilike("email", email.replace(/[\\%_]/g, "\\$&"))
+      .maybeSingle();
+    if (studentError || !data)
+      return res.status(404).json({ error: "No account found for that email." });
+    student = data;
+  }
 
   const { accessCode, numCorrect } = req.body;
   const code = String(accessCode || "").trim().toUpperCase();

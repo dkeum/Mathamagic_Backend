@@ -48,7 +48,7 @@ const getProgress = asyncHandler(async (req, res) => {
   const { data: studentData, error: studentError } = await supabase
     .from("Student")
     .select(`
-      id, name, class, grade, time_commitment, profile_picture,
+      id, name, class,email, grade, time_commitment, profile_picture,
       AI_Credit, plan_type, isSubscribed, had_trial,
       trial_end, subscription_end, subscription_status, Class_ID,
       cached_overall_grade, cached_completion_pct,
@@ -160,6 +160,7 @@ const getProgress = asyncHandler(async (req, res) => {
   return res.status(200).json({
     name: studentData.name ?? "",
     github_activity,
+    email: studentData.email ?? user.email,
     current_grade,
     completion_progress,
     time_logged_pct,

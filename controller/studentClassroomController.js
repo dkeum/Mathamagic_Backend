@@ -77,6 +77,11 @@ const getMyClassroom = asyncHandler(async (req, res) => {
         .select("classroom(id, name, schedule, curriculum(name, units))").eq("student_id", req.studentId));
 
     const classrooms = await Promise.all(rows.map((r) => buildClassroom(r.classroom, req.studentId)));
+
+
+    // console.log(classrooms.map(c => ({ curriculum: c.curriculum?.name, schedule: c.schedule })));
+    // console.log("getMyClassroom called for studentId:", req.studentId);
+    // console.log(classrooms.length, "classrooms found:", classrooms.map(c => c.name));
     res.json({ classrooms }); // empty array = not enrolled
 });
 

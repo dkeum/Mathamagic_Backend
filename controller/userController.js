@@ -295,7 +295,7 @@ const saveSession = asyncHandler(async (req, res) => {
     .eq("email", email);
 
   if (updateError) {
-    console.log(updateError);
+    // console.log(updateError);
     return res.status(500).json({ error: "Error updating session log" });
   }
 
@@ -341,7 +341,7 @@ const setDataFromSurvey = asyncHandler(async (req, res) => {
     .maybeSingle();
 
   if (classLookupError) {
-    console.error("Class lookup failed:", classLookupError);
+    // console.error("Class lookup failed:", classLookupError);
     return res.status(500).json({ error: "Failed to resolve selected class." });
   }
 
@@ -381,7 +381,7 @@ const setDataFromSurvey = asyncHandler(async (req, res) => {
     .single();
 
   if (updateError || !updatedStudent) {
-    console.error("Failed to update student profile from survey:", updateError);
+    // console.error("Failed to update student profile from survey:", updateError);
     return res.status(500).json({ error: "Failed to save profile details." });
   }
 

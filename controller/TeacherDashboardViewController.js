@@ -15,13 +15,13 @@ const requireTeacher = asyncHandler(async (req, res, next) => {
     const authHeader = req.headers.authorization;
     const token = req.headers.authorization?.split(" ")[1] || req.cookies?.access_token;
     if (!token) {
-        console.log("No token. Cookie names:", Object.keys(req.cookies || {}));
+        // console.log("No token. Cookie names:", Object.keys(req.cookies || {}));
         return res.status(401).json({ error: "No token received." });
     }
 
     const { data, error } = await supabase.auth.getUser(token);
     if (error || !data?.user) {
-        console.log("getUser failed:", error?.message);
+        // console.log("getUser failed:", error?.message);
         return res.status(401).json({ error: "Token rejected." });
     }
 
@@ -30,7 +30,7 @@ const requireTeacher = asyncHandler(async (req, res, next) => {
     if (!row) return res.status(403).json({ error: "Teachers only." });
 
 
-    console.log("this si the data", token, authHeader, me, row)
+    // console.log("this si the data", token, authHeader, me, row)
     req.teacherId = row.student_id;
     next();
 });
@@ -49,7 +49,7 @@ const requireClassroom = asyncHandler(async (req, res, next) => {
 // @ GET  /teacher/classrooms
 const listClassrooms = asyncHandler(async (req, res) => {
 
-    console.log("teacherId", req.teacherId)
+    // console.log("teacherId", req.teacherId)
     res.json(await run(db.from("classroom").select("id, name, join_code")
         .eq("teacher_id", req.teacherId).order("created_at")));
 });
@@ -221,7 +221,7 @@ const studentHistory = asyncHandler(async (req, res) => {
 
 // @ GET /teacher/curricula
 const listCurricula = asyncHandler(async (req, res) => {
-    console.log("listCurricula called");
+    // console.log("listCurricula called");
     res.json(await run(db.from("curriculum").select("id, name, units").order("grade")));
 });
 

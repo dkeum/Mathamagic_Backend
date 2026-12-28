@@ -174,7 +174,7 @@ const DrillsubmitMarks = asyncHandler(async (req, res) => {
 
   try {
     const { error } = await supabase.from("drill_attempt").insert({
-      student_id: auth.student.id,
+      student_id: student.id,
       drill_type: drillType,
       score,
       total_questions: DRILL_TOTAL_QUESTIONS,
@@ -234,7 +234,7 @@ const worksheetSubmitMarks = asyncHandler(async (req, res) => {
       return res.status(400).json({ error: "Score out of range." });
 
     const { error } = await supabase.from("homework_attempt").insert({
-      student_id: auth.student.id,
+      student_id: student.id,
       homework_id: hw.id,
       access_code: hw.access_code,
       grade: hw.grade,

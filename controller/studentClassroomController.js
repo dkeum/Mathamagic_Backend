@@ -4,7 +4,7 @@ const db = require("../config/supabaseClient");    // tables
 
 const run = async (query) => {
     const { data, error } = await query;
-    if (error) throw new Error(error.message);
+    if (error) throw error;
     return data;
 };
 
